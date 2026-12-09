@@ -21,9 +21,17 @@ High-level Python/ML frameworks hide memory layout, cache behavior, and allocati
 - Using in-place mutations instead of allocating new memory every forward, drastically speeding up for large epoch runs.
 - Instead of using i-j-k loop in matmul which can cause cache misses, I use i-k-j loop in which we get the first matrix's value and pin it to the cpu register which helps us reuse the same value without reading the same value again and again in a loop and looping in this way maximizes cache hits which helps LLVM auto vectorize multiple bits in a single cycle.
 - To efficiently exploit L1/L2 cache, I created a tiled matmul fn which takes chunks of the matrices and perfoms matmul of those chunks while keeping those data hot in cache in order to maximize throughput.
-- usage of f32 instead of f64 to double the number of numbers LLVM can fit inside a CPU register with an instruction set like AVX-512, nearly doubling performance. 
+- Usage of f32 instead of f64 to double the number of numbers LLVM can fit inside a CPU register with an instruction set like AVX2, nearly doubling performance. 
 
 ## Benchmarks
+`Testings done on Matrix Multiplication on two matrices of size (1000,100) and (100,1000) for 1000 iterations with release mode.`
+
+- matmul:
+  12.0735748s
+- matmul_into:
+  9.4981737s
+-tiled_matmul(tile = 32):
+  12.2444566s
 
 ## Running It
 
@@ -31,3 +39,4 @@ Run in release mode for LLVM optimizations:
 
 ```bash
 cargo run --release
+```
