@@ -1,6 +1,10 @@
 # Machine learning package in rust
 
-A lightweight matrix and linear regression engine written from scratch in Rust using a flat row-major `Vec<f64>` layout.
+A lightweight matrix and linear regression engine written from scratch in Rust.
+
+
+## Why Nr?
+High-level Python/ML frameworks hide memory layout, cache behavior, and allocation overhead behind abstractions. So for improving my low level intiution, I have created the Nr package which is a basic Matrix engine written in pure rust which I am using to showcase the low level optimisation techniques used in high performance engines and use it play around and optimise even more.
 
 ## What's Currently Inside
 
@@ -11,9 +15,19 @@ A lightweight matrix and linear regression engine written from scratch in Rust u
   - `tiled_matmul`: Cache-blocked (`ii`, `kk`, `jj`) multiplication with slice `.iter_mut().zip()` inner loops.
 - **Linear Regression Demo (`main`):** Runs 100 gradient-descent steps on a `1x5` input/target pair (`y = 2x`) with a `5x5` weight matrix and `1x5` bias.
 
+## Core techniques
+- Whether it be CPU registers, L1/L2/L3 cache or Ram, in all of them memory is stored as continous 1 dimensional arrays so instead of using nested Vectors for arrays we use a 1D vector with indexing to for fast data lookups.
+- Usage of indexing inside functions instead of get/set functions to avoid function calling overhead.
+- Using in-place mutations instead of allocating new memory every forward, drastically speeding up for large epoch runs.
+- Instead of using i-j-k loop in matmul which can cause cache misses, I use i-k-j loop in which we get the first matrix's value and pin it to the cpu register which helps us reuse the same value without reading the same value again and again in a loop and looping in this way maximizes cache hits which helps LLVM auto vectorize multiple bits in a single cycle.
+- To efficiently exploit L1/L2 cache, I created a tiled matmul fn which takes chunks of the matrices and perfoms matmul of those chunks while keeping those data hot in cache in order to maximize throughput.
+- usage of f32 instead of f64 to double the number of numbers LLVM can fit inside a CPU register with an instruction set like AVX-512, nearly doubling performance. 
+
+## Benchmarks
+
 ## Running It
 
-Run in release mode for optimizations:
+Run in release mode for LLVM optimizations:
 
 ```bash
 cargo run --release
