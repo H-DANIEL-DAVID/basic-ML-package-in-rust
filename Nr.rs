@@ -54,8 +54,8 @@ fn tiled_matmul(&self,other:&Matrix,z:&mut Matrix,tile:usize){
             for jj in (0..other.cols).step_by(tile){
                 let j_max = (jj + tile).min(other.cols);
 
-                for i in 0..i_max{
-                    for k in 0..k_max{
+                for i in ii..i_max{
+                    for k in kk..k_max{
                         let a = self.data[i*self.cols + k];
                         let b = &other.data[k*other.cols + jj..k*other.cols + j_max];
                         let z_slice = &mut z.data[i*z.cols + jj..i*z.cols + j_max];
