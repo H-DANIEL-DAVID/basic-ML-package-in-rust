@@ -30,8 +30,11 @@ High-level Python/ML frameworks hide memory layout, cache behavior, and allocati
   12.0735748s
 - matmul_into:
   9.4981737s
--tiled_matmul(tile = 32):
-  12.2444566s
+- tiled_matmul(tile = 32):
+  10.6975781s
+
+Here matmul comes last because of allocating a 1000 X 1000 matrix every forward pass which slows it down. Tiled matmul is supposed to faster than matmul_into but for a small matrix size , the cache sizes are large enough in modern CPUs to not need tiling which makes the extra loops and compute reduce its speed compared to matmul_into
+  
 
 ## Running It
 
