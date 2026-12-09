@@ -1,17 +1,17 @@
 struct Matrix{
 rows:usize,
 cols:usize,
-data:Vec<f64>,
+data:Vec<f32>,
 }
 impl Matrix{
 fn new(rows:usize,cols:usize)->Self{
 Matrix { rows, cols, data:vec![0.0;rows*cols], }
 }
-fn get(&self,r:usize,c:usize)->f64{
+fn get(&self,r:usize,c:usize)->f32{
 let idx = r*self.cols + c;
 self.data[idx]
 }
-fn set(&mut self,r:usize,c:usize,val:f64){
+fn set(&mut self,r:usize,c:usize,val:f32){
 let idx = r*self.cols + c;
 self.data[idx] = val;
 }
@@ -69,7 +69,7 @@ fn tiled_matmul(&self,other:&Matrix,z:&mut Matrix,tile:usize){
         }
     }
 }
-fn scalar(&mut self,val:f64){
+fn scalar(&mut self,val:f32){
 for i in 0..self.data.len(){
     self.data[i]+=val;
 }}
@@ -81,12 +81,12 @@ fn add_bias(&mut self,other:&Matrix){
         }
     }
 }
-fn mul(&mut self,val:f64){
+fn mul(&mut self,val:f32){
     for i in 0..self.data.len(){
         self.data[i]*=val;
     }
 }
-fn div(&mut self,val:f64){
+fn div(&mut self,val:f32){
     for i in 0..self.data.len(){
         self.data[i]/=val;
     }
