@@ -44,7 +44,7 @@ fn matmul_into(&self,other:&Matrix,z:&mut Matrix){
     }
 }
 fn tiled_matmul(&self,other:&Matrix,z:&mut Matrix,tile:usize){
-    assert_eq!(self.rows,other.cols);
+    assert_eq!(self.cols,other.rows);
     assert_eq!(self.rows,z.rows);
     assert_eq!(other.cols,z.cols);
     for ii in (0..self.rows).step_by(tile){
